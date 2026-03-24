@@ -15,6 +15,7 @@ class TelegramMessage {
     private $_token;
     private $_title;
     private $_text;
+    private $_proxy;
 
     /**
      * Allowed methods
@@ -49,6 +50,12 @@ class TelegramMessage {
     public static function factory ($token = NULL, $chat_id = NULL)
     {
         return new TelegramMessage ($token, $chat_id);
+    }
+
+    public function proxy (array $proxy = [])
+    {
+        $this->_proxy = $proxy;
+        return $this;
     }
 
     /**
@@ -149,6 +156,10 @@ class TelegramMessage {
                         ->json()
                         ->user_agent(TelegramMessage::UA)
                         ->accept('gzip', 'json');
+
+        if ( ! empty ($this->_proxy)) {
+            $request->proxy(Arr::get($this->_proxy, 'host', ''), $this->_proxy);
+        }
 
         $response = $request->send();
         $ret = new \stdClass;
