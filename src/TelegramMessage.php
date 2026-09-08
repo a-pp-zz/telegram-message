@@ -29,7 +29,8 @@ class TelegramMessage {
         'silent',
         'title',
         'raw_text',
-        'url'
+        'url',
+        'theme_id'
     ];
 
 	public function __construct ($token = NULL, $chat_id = NULL)
@@ -112,6 +113,10 @@ class TelegramMessage {
             case 'raw_text' :
                 $method = 'text';
             break;
+
+            case 'theme_id':
+                $method = 'message_thread_id';
+            break;    
         }
 
         if ( ! empty ($method)) {
