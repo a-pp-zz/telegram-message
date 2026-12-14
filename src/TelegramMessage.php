@@ -16,6 +16,7 @@ class TelegramMessage {
     private $_title;
     private $_text;
     private $_proxy;
+    private $_timeout = 5;
 
     /**
      * Allowed methods
@@ -56,6 +57,12 @@ class TelegramMessage {
     public function proxy (array $proxy = [])
     {
         $this->_proxy = $proxy;
+        return $this;
+    }
+
+    public function timeout (int $timeout = 10)
+    {
+        $this->_timeout = $timeout;
         return $this;
     }
 
@@ -116,7 +123,7 @@ class TelegramMessage {
 
             case 'theme_id':
                 $method = 'message_thread_id';
-            break;    
+            break;
         }
 
         if ( ! empty ($method)) {
@@ -158,6 +165,7 @@ class TelegramMessage {
         $this->_params['text'] = $message;
 
         $request = CurlClient::post(sprintf (TelegramMessage::ENDPOINT, $this->_token), $this->_params)
+                        ->timeout($this->_timeout)
                         ->json()
                         ->user_agent(TelegramMessage::UA)
                         ->accept('gzip', 'json');
