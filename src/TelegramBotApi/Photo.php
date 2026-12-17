@@ -6,7 +6,7 @@ use AppZz\Helpers\Arr;
 /**
  * Telegram photo library
  */
-class Photo extends Request {
+class Photo extends Request implements RequestInterface {
 
     /**
      * Allowed methods
@@ -24,6 +24,7 @@ class Photo extends Request {
     {
         parent::__construct($input);
         $this->_method = 'sendPhoto';
+        $this->_payload['parse_mode'] = 'MarkdownV2';
     }
 
     public static function factory (array $input = [])

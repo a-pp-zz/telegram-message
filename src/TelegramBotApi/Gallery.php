@@ -6,7 +6,7 @@ use AppZz\Helpers\Arr;
 /**
  * Telegram media group library
  */
-class Gallery extends Request {
+class Gallery extends Request implements RequestInterface {
 
     /**
      * Allowed methods
@@ -30,7 +30,7 @@ class Gallery extends Request {
         $this->_method = 'sendMediaGroup';
     }
 
-    public static function factory ($input)
+    public static function factory ($input = [])
     {
         return new Gallery ($input);
     }
@@ -66,6 +66,7 @@ class Gallery extends Request {
                     'media'       => $value,
                     'caption'     => Arr::path ($params, '1.caption', '.', $this->_default_caption),
                     'has_spoiler' => Arr::path ($params, '1.spoiler', '.', $this->_default_spoiler),
+                    'parse_mode'  => 'MarkdownV2'
                 ];
                 $this->_payload['media'][] = $obj;
             break;
