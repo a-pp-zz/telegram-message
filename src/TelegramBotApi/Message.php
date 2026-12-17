@@ -1,0 +1,110 @@
+<?php
+namespace AppZz\Http\TelegramBotApi;
+use AppZz\Http\CurlClient;
+use AppZz\Helpers\Arr;
+
+/**
+ * Telegram message library
+ */
+class Message extends Request implements RequestInterface {
+
+    private $_title;
+    private $_text;
+
+    /**
+     * Allowed methods
+     * @var array
+     */
+    private $_methods = [
+        'text',
+        'markdown', //depracated, always on
+        'silent',
+        'title',
+        'raw_text',
+        'url',
+        'protect'
+    ];
+
+	public function __construct (array $input = [])
+    {
+        parent::__construct($input);
+        $this->_text = [];
+        $this->_title = '';
+        $this->_payload['parse_mode'] = 'MarkdownV2';
+        $this->_method = 'sendMessage';
+	}
+
+    public static function factory (array $input = [])
+    {
+        return new Message ($input);
+    }
+
+    public function __call ($method, $params)
+    {
+        if ( ! in_array ($method, $this->_methods)) {
+            throw new \BadMethodCallException ('Wrong method: ' . $method);
+        }
+
+        $value = Arr::get($params, 0);
+
+        switch ($method) {
+            case 'silent':
+                $method = 'disable_notification';
+                $value = (bool)$value;
+            break;
+
+            case 'markdown':
+                $method = null;
+            break;
+
+            case 'title':
+                $method = null;
+                $this->_title = $value;
+            break;
+
+            case 'text':
+                $this->_text[] = $this->escape_text ($value);
+            break;
+
+            case 'url':
+                $value2 = Arr::get($params, 1);
+                $this->_text[] = sprintf ('[%s](%s)', $this->escape_text ($value2), $this->escape_text ($value));
+            break;
+
+            case 'raw_text' :
+                $method = 'text';
+            break;
+
+            case 'protect':
+                $method = 'protect_content';
+            break;
+        }
+
+        if ( ! empty ($method)) {
+            $this->_payload[$method] = $value;
+        }
+
+        return $this;
+    }
+
+    public function send ()
+    {
+        $message = '';
+
+        if ( ! empty ($this->_title)) {
+            $message .= '*' . $this->escape_text ($this->_title) . "*\n";
+        }
+
+        foreach ($this->_text as $num=>$txt) {
+            $message .= $txt;
+
+            if ($num !== (count($this->_text)-1)) {
+                $message .= $this->escape_text ("\n");
+            }
+        }
+
+        $this->_payload['text'] = $message;
+
+        return $this->_send ();
+    }
+}
