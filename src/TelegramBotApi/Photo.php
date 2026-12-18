@@ -48,7 +48,7 @@ class Photo extends Request implements RequestInterface {
 
             case 'caption':
                 $method = 'caption';
-                $value = $this->escape_text ($value);
+                $value = Request::escape_text ($value);
             break;
 
             case 'url':

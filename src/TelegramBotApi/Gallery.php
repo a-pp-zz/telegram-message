@@ -51,7 +51,7 @@ class Gallery extends Request implements RequestInterface {
 
             case 'caption':
                 $method = NULL;
-                $this->_default_caption = $this->escape_text ($value);
+                $this->_default_caption = Request::escape_text ($value);
             break;
 
             case 'spoiler':

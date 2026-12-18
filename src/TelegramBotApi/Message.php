@@ -63,12 +63,12 @@ class Message extends Request implements RequestInterface {
             break;
 
             case 'text':
-                $this->_text[] = $this->escape_text ($value);
+                $this->_text[] = Request::escape_text ($value);
             break;
 
             case 'url':
                 $value2 = Arr::get($params, 1);
-                $this->_text[] = sprintf ('[%s](%s)', $this->escape_text ($value2), $this->escape_text ($value));
+                $this->_text[] = sprintf ('[%s](%s)', Request::escape_text ($value2), Request::escape_text ($value));
             break;
 
             case 'raw_text' :
@@ -89,21 +89,27 @@ class Message extends Request implements RequestInterface {
 
     public function send ()
     {
-        $message = '';
+        if (empty ($this->_payload['text'])) {
+            $message = '';
 
-        if ( ! empty ($this->_title)) {
-            $message .= '*' . $this->escape_text ($this->_title) . "*\n";
-        }
-
-        foreach ($this->_text as $num=>$txt) {
-            $message .= $txt;
-
-            if ($num !== (count($this->_text)-1)) {
-                $message .= $this->escape_text ("\n");
+            if ( ! empty ($this->_title)) {
+                $message .= '*' . Request::escape_text ($this->_title) . "*\n";
             }
+
+            foreach ($this->_text as $num=>$txt) {
+                $message .= $txt;
+
+                if ($num !== (count($this->_text)-1)) {
+                    $message .= Request::escape_text ("\n");
+                }
+            }
+
+            $this->_payload['text'] = $message;
         }
 
-        $this->_payload['text'] = $message;
+        if (empty ($this->_payload['text'])) {
+            throw new \InvalidArgumentException ('Excepted message text');
+        }
 
         return $this->_send ();
     }

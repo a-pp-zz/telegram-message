@@ -89,7 +89,7 @@ class Request {
         return $this;
     }
 
-    public function escape_text (?string $text = '') : string
+    public static function escape_text (?string $text = '') : string
     {
         return str_replace (["\n", "_", "*", "[", "]", "(", ")", "~", "`", ">", "#", "+", "-", "=", "|", "{", "}", ".", "!"], [chr(10), "\_", "\*", "\[", "\]", "\(", "\)", "\~", "\`", "\>", "\#", "\+", "\-", "\=", "\|", "\{", "\}", "\.", "\!"], $text);
     }
